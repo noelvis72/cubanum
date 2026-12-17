@@ -34,12 +34,14 @@ jobs:
       with:
         flutter-version: '3.47.8'
         channel: 'stable'
+        cache: true
 
     - name: Install dependencies
       run: flutter pub get
 
-    # - name: Generate launcher icons # comentario 
-      # run: dart run flutter_launcher_icons  #comentario para diagnóstico 
+    - name: Analyze (informativo)
+      run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      continue-on-error: true
 
     - name: Build APK
       run: flutter build apk --release
@@ -47,5 +49,6 @@ jobs:
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: cubanum-release-apk
+        name: cubanum-release-apk-${{ github.run_number }}
         path: build/app/outputs/flutter-apk/app-release.apk
+        if-no-files-found: error
