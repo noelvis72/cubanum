@@ -22,21 +22,18 @@ dependencies:
 
   # Multimedia
   image_picker: ^1.1.2
-  # camera: ^0.11.0   #comentario 
-  
+
   # Exportación y compartir
   pdf: ^3.11.0
   printing: ^5.13.1
   syncfusion_flutter_xlsio: ^35.0.0
-  # share_plus: ^10.1.4  # comentario para diagnóstico 
-  # archive: ^4.6.0  # comentario para diagnóstico 
-  # file_picker: ^11.0.3  # comentario para diagnóstico 
+  share_plus: ^10.1.4
   misri_hijri: ^0.1.7
   hijri_plus: ^0.1.0
   flutter_expandable_table: ^2.3.0
 
   # Utilidades
-  intl: any
+  intl: ^0.20.3
   provider: ^6.1.2
   google_fonts: ^6.2.1
 
@@ -44,15 +41,6 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
-  # flutter_launcher_icons: ^0.14.4 # comentario para diagnóstico 
-
-flutter_launcher_icons:
-  android: true
-  ios: false
-  image_path: "assets/icon/icon.png"
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/icon/icon.png"
-  adaptive_icon_foreground_inset: 20
 
 flutter:
   uses-material-design: true
