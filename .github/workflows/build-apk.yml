@@ -36,9 +36,11 @@ jobs:
         channel: 'stable'
         cache: true
 
+    - name: Clean project
+      run: flutter clean
+
     - name: Install dependencies
-  run: flutter clean
-  run: flutter pub get
+      run: flutter pub get
 
     - name: Analyze (informativo)
       run: flutter analyze --no-fatal-infos --no-fatal-warnings
