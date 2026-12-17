@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:path/path.dart' as p;
-import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../db/database_helper.dart';
@@ -113,21 +110,25 @@ class _AjustesScreenState extends State<AjustesScreen> {
                 : Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      RadioListTile<bool>(
-                        contentPadding: EdgeInsets.zero,
-                        value: true,
+                      RadioGroup<bool>(
                         groupValue: conFotos,
                         onChanged: (v) => setDialogState(() => conFotos = v ?? true),
-                        title: const Text('Catálogo visual (con fotos)'),
-                        subtitle: const Text('~3 monedas por página'),
-                      ),
-                      RadioListTile<bool>(
-                        contentPadding: EdgeInsets.zero,
-                        value: false,
-                        groupValue: conFotos,
-                        onChanged: (v) => setDialogState(() => conFotos = v ?? true),
-                        title: const Text('Listado compacto (sin fotos)'),
-                        subtitle: const Text('~20 monedas por página'),
+                        child: const Column(
+                          children: [
+                            RadioListTile<bool>(
+                              contentPadding: EdgeInsets.zero,
+                              value: true,
+                              title: Text('Catálogo visual (con fotos)'),
+                              subtitle: Text('~3 monedas por página'),
+                            ),
+                            RadioListTile<bool>(
+                              contentPadding: EdgeInsets.zero,
+                              value: false,
+                              title: Text('Listado compacto (sin fotos)'),
+                              subtitle: Text('~20 monedas por página'),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -228,23 +229,24 @@ class _AjustesScreenState extends State<AjustesScreen> {
   // -----------------------------------------------------------------
   // Backup
   // -----------------------------------------------------------------
-  
+
   Future<void> _crearBackup() async {
-  if (_exportando) return;
-  setState(() => _exportando = true);
-  try {
-    final ok = await BackupService.crearBackup();
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(ok ? 'Copia de seguridad guardada' : 'Copia cancelada')),
-    );
-  } catch (e) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Error al crear copia: $e')),
-    );
-  } finally {
-    if (mounted) setState(() => _exportando = false);
+    if (_exportando) return;
+    setState(() => _exportando = true);
+    try {
+      final ok = await BackupService.crearBackup();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ok ? 'Copia de seguridad guardada' : 'Copia cancelada')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error al crear copia: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _exportando = false);
+    }
   }
 
   // -----------------------------------------------------------------
@@ -400,7 +402,7 @@ class _AjustesScreenState extends State<AjustesScreen> {
                 child: Text(
                   'Tema actual: ${themeProvider.nombre}',
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurface.withOpacity(0.7),
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                   ),
                 ),
               ),
@@ -501,8 +503,6 @@ class _AjustesScreenState extends State<AjustesScreen> {
                 subtitle: const Text('Reemplaza la colección actual por una copia'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _exportando ? null : () {
-                  // Nota: la restauración está en el Home también.
-                  // Aquí podrías llamar al servicio de restauración.
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Usa el icono de backup del Home para restaurar')),
                   );
@@ -633,7 +633,7 @@ class _AjustesScreenState extends State<AjustesScreen> {
                     Text(
                       'Control numismático personal · v1.1.0',
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurface.withOpacity(0.75),
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -754,7 +754,7 @@ class _CardHerramienta extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: theme.colorScheme.outline.withOpacity(0.4),
+              color: theme.colorScheme.outline.withValues(alpha: 0.4),
             ),
           ),
           child: Text(
@@ -793,12 +793,12 @@ class _SubLista extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
           children: [
-            Icon(icono, size: 18, color: theme.colorScheme.primary.withOpacity(0.5)),
+            Icon(icono, size: 18, color: theme.colorScheme.primary.withValues(alpha: 0.5)),
             const SizedBox(width: 8),
             Text(
               '$titulo: (ninguno)',
               style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurface.withOpacity(0.6),
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
               ),
             ),
           ],
@@ -859,7 +859,7 @@ class _LineaAcerca extends StatelessWidget {
           child: Text(
             etiqueta,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurface.withOpacity(0.65),
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
               fontWeight: FontWeight.w600,
             ),
           ),
