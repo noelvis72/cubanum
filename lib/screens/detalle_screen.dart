@@ -126,7 +126,7 @@ class _DetalleScreenState extends State<DetalleScreen> {
 
     return PopScope(
       canPop: false,
-      onPopInvoked: (didPop) {
+      onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
         Navigator.pop(context, _huboCambios);
       },
@@ -282,19 +282,19 @@ class _BannerVendida extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: scheme.outline.withOpacity(0.20),
+        color: scheme.outline.withValues(alpha: 0.20),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: scheme.outline.withOpacity(0.6)),
+        border: Border.all(color: scheme.outline.withValues(alpha: 0.6)),
       ),
       child: Row(
         children: [
-          Icon(Icons.sell_outlined, color: scheme.onSurface.withOpacity(0.8)),
+          Icon(Icons.sell_outlined, color: scheme.onSurface.withValues(alpha: 0.8)),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               'Vendida',
               style: theme.textTheme.titleMedium?.copyWith(
-                color: scheme.onSurface.withOpacity(0.9),
+                color: scheme.onSurface.withValues(alpha: 0.9),
                 letterSpacing: 0.6,
               ),
             ),
@@ -334,7 +334,7 @@ class _Encabezado extends StatelessWidget {
           Text(
             subtitulo,
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurface.withOpacity(0.75),
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
             ),
           ),
         ],
@@ -416,7 +416,7 @@ class _MarcoFoto extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: scheme.outline.withOpacity(0.6)),
+        border: Border.all(color: scheme.outline.withValues(alpha: 0.6)),
       ),
       clipBehavior: Clip.antiAlias,
       child: child,
@@ -441,7 +441,7 @@ class _FotoConEtiqueta extends StatelessWidget {
             child: Icon(
               Icons.broken_image_outlined,
               size: 56,
-              color: scheme.primary.withOpacity(0.6),
+              color: scheme.primary.withValues(alpha: 0.6),
             ),
           ),
         ),
@@ -451,9 +451,9 @@ class _FotoConEtiqueta extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-              color: scheme.surface.withOpacity(0.85),
+              color: scheme.surface.withValues(alpha: 0.85),
               borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: scheme.outline.withOpacity(0.5)),
+              border: Border.all(color: scheme.outline.withValues(alpha: 0.5)),
             ),
             child: Text(foto.etiqueta, style: Theme.of(context).textTheme.labelSmall),
           ),
@@ -474,13 +474,13 @@ class _PlaceholderFoto extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: scheme.outline.withOpacity(0.6)),
+        border: Border.all(color: scheme.outline.withValues(alpha: 0.6)),
       ),
       child: Center(
         child: Icon(
           Icons.image_outlined,
           size: 64,
-          color: scheme.primary.withOpacity(0.55),
+          color: scheme.primary.withValues(alpha: 0.55),
         ),
       ),
     );
@@ -505,7 +505,7 @@ class _Puntitos extends StatelessWidget {
           width: activo ? 18 : 8,
           height: 8,
           decoration: BoxDecoration(
-            color: activo ? scheme.primary : scheme.outline.withOpacity(0.5),
+            color: activo ? scheme.primary : scheme.outline.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(4),
           ),
         );
@@ -566,7 +566,7 @@ class _BloqueDetalle extends StatelessWidget {
                       child: Text(
                         f.etiqueta,
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurface.withOpacity(0.65),
+                          color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -600,7 +600,7 @@ class _NoExiste extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.search_off, size: 72, color: scheme.primary.withOpacity(0.7)),
+            Icon(Icons.search_off, size: 72, color: scheme.primary.withValues(alpha: 0.7)),
             const SizedBox(height: 16),
             Text(
               'Esta moneda ya no existe.',
@@ -612,7 +612,7 @@ class _NoExiste extends StatelessWidget {
               'Puede que la hayas eliminado desde otra pantalla.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurface.withOpacity(0.7),
+                color: scheme.onSurface.withValues(alpha: 0.7),
               ),
             ),
             const SizedBox(height: 24),
