@@ -935,7 +935,7 @@ class _FormScreenState extends State<FormScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           DropdownButtonFormField<String>(
-                            value: _gradoSheldon,
+                            initialValue: _gradoSheldon,
                             isExpanded: true,
                             decoration: InputDecoration(
                               labelText: 'Grado Sheldon *',
@@ -1217,7 +1217,7 @@ class _Dropdown<T> extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: DropdownButtonFormField<T>(
-        value: valor,
+        initialValue: valor,
         isExpanded: true,
         decoration: InputDecoration(labelText: etiqueta, prefixIcon: Icon(icono)),
         items: items
@@ -1269,7 +1269,7 @@ class _DropdownConOtro extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: DropdownButtonFormField<String>(
-        value: (valor == null || valor!.isEmpty) ? null : valor,
+        initialValue: (valor == null || valor!.isEmpty) ? null : valor,
         isExpanded: true,
         decoration: InputDecoration(labelText: etiqueta, prefixIcon: Icon(icono)),
         items: itemsVisibles
