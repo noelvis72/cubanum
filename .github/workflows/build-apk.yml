@@ -42,12 +42,17 @@ jobs:
     - name: Install dependencies
       run: flutter pub get
 
+    - name: Diagnosticar embedding Android
+      run: |
+        git rev-parse HEAD
+        find android -name AndroidManifest.xml -print -exec grep -nE 'FlutterApplication|flutterEmbedding|android:value' {} \;
+
     - name: Analyze (informativo)
       run: flutter analyze --no-fatal-infos --no-fatal-warnings
       continue-on-error: true
 
     - name: Build APK
-      run: flutter build apk --release
+      run: flutter build apk --release -v
 
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
