@@ -48,7 +48,13 @@ flutter:
   assets:
     - assets/images/
     - assets/icon/
-
+    
+- name: Diagnosticar embedding Android
+  run: |
+    git rev-parse HEAD
+    find android -name AndroidManifest.xml -print -exec grep -nE 'FlutterApplication|flutterEmbedding|android:value' {} \;
+    flutter build apk --release -v
+    
 dependency_overrides:
   flutter_plugin_android_lifecycle: ^2.0.30
   camera: ^0.11.3
