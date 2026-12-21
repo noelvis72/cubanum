@@ -241,7 +241,7 @@ class ExportService {
     final nombreArchivo =
         'Cubanum_Catalogo_${ahora.year}${ahora.month.toString().padLeft(2, '0')}${ahora.day.toString().padLeft(2, '0')}_${ahora.hour.toString().padLeft(2, '0')}${ahora.minute.toString().padLeft(2, '0')}.pdf';
 
-    final uri = await FilePicker.platform.saveFile(
+    final uri = await FilePicker.saveFile(
       dialogTitle: 'Guardar catálogo PDF',
       fileName: nombreArchivo,
       bytes: Uint8List.fromList(bytes),
@@ -767,7 +767,7 @@ add('Grado', m.gradoSheldon);
     final nombreArchivo =
         'Cubanum_Catalogo_${ahora.year}${ahora.month.toString().padLeft(2, '0')}${ahora.day.toString().padLeft(2, '0')}_${ahora.hour.toString().padLeft(2, '0')}${ahora.minute.toString().padLeft(2, '0')}.xlsx';
 
-    final uri = await FilePicker.platform.saveFile(
+    final uri = await FilePicker.saveFile(
       dialogTitle: 'Guardar catálogo Excel',
       fileName: nombreArchivo,
       bytes: Uint8List.fromList(bytes),
