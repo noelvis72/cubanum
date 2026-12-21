@@ -103,6 +103,7 @@ class BackupService {
       final resultado = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['zip'],
+        allowMultiple: false,
       );
 
       if (resultado.isEmpty) return false;
