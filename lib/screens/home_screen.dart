@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -536,6 +537,29 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Future<void> _confirmarSalida() async {
+    final salir = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Salir de CUBANUM'),
+        content: const Text('¿Quieres cerrar la aplicación?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Salir'),
+          ),
+        ],
+      ),
+    );
+    if (salir == true && mounted) {
+      await SystemNavigator.pop();
+    }
+  }
+
   // -----------------------------------------------------------------
   // Build
   // -----------------------------------------------------------------
@@ -551,40 +575,60 @@ class _HomeScreenState extends State<HomeScreen> {
           toolbarHeight: 56,
           titleSpacing: 0,
           title: const Center(child: _TituloCubanum()),
+          backgroundColor: theme.colorScheme.surface,
+          surfaceTintColor: Colors.transparent,
+          shadowColor: theme.colorScheme.onSurface.withOpacity(0.08),
+          elevation: 1,
+          shape: Border(
+            bottom: BorderSide(
+              color: theme.colorScheme.outline.withOpacity(0.45),
+              width: 0.6,
+            ),
+          ),
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(48),
+            preferredSize: const Size.fromHeight(56),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  IconButton(
-                    icon: const Icon(
-                      Icons.save,
-                      color: Color(0xFFCF142B),
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _buildActionButton(
+                          icon: Icons.save_outlined,
+                          tooltip: 'Copia de seguridad',
+                          onPressed: _abrirDialogoBackup,
+                        ),
+                        const SizedBox(width: 8),
+                        _buildIconoOjo(),
+                        const SizedBox(width: 8),
+                        _buildActionButton(
+                          icon: Icons.handyman_outlined,
+                          tooltip: 'Herramientas',
+                          onPressed: _abrirAjustes,
+                        ),
+                        const SizedBox(width: 8),
+                        _buildActionButton(
+                          icon: _vistaCuadricula
+                              ? Icons.view_list
+                              : Icons.grid_view,
+                          tooltip:
+                              _vistaCuadricula ? 'Vista lista' : 'Vista cuadrícula',
+                          selected: _vistaCuadricula,
+                          onPressed: () {
+                            setState(() => _vistaCuadricula = !_vistaCuadricula);
+                            _guardarPreferenciaVista();
+                          },
+                        ),
+                      ],
                     ),
-                    tooltip: 'Copia de seguridad',
-                    onPressed: _abrirDialogoBackup,
                   ),
-                  _buildIconoOjo(),
-                  IconButton(
-                    icon: Icon(
-                      Icons.handyman_outlined,
-                      color: theme.colorScheme.primary,
-                    ),
-                    tooltip: 'Herramientas',
-                    onPressed: _abrirAjustes,
-                  ),
-                  IconButton(
-                    icon: Icon(
-                      _vistaCuadricula ? Icons.view_list : Icons.grid_view,
-                      color: theme.colorScheme.primary,
-                    ),
-                    tooltip: _vistaCuadricula ? 'Vista lista' : 'Vista cuadrícula',
-                    onPressed: () {
-                      setState(() => _vistaCuadricula = !_vistaCuadricula);
-                      _guardarPreferenciaVista();
-                    },
+                  const SizedBox(width: 14),
+                  _buildActionButton(
+                    icon: Icons.logout,
+                    tooltip: 'Salir',
+                    onPressed: _confirmarSalida,
                   ),
                 ],
               ),
@@ -654,24 +698,65 @@ class _HomeScreenState extends State<HomeScreen> {
   // Icono de ojo
   // -----------------------------------------------------------------
 
+  Widget _buildActionButton({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onPressed,
+    bool selected = false,
+    Widget? iconChild,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    final foreground =
+        selected ? scheme.primary : scheme.onSurface.withOpacity(0.82);
+
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: selected
+            ? scheme.primary.withOpacity(0.14)
+            : scheme.onSurface.withOpacity(0.055),
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: scheme.outline.withOpacity(selected ? 0.55 : 0.3),
+                width: 0.7,
+              ),
+            ),
+            child: IconTheme(
+              data: IconThemeData(color: foreground),
+              child: Center(child: iconChild ?? Icon(icon)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildIconoOjo() {
-    final theme = Theme.of(context);
     final icono = Icon(
       _chipsVisibles ? Icons.visibility_off : Icons.visibility,
-      color: theme.colorScheme.primary,
     );
 
-    return IconButton(
-      icon: _numFiltrosActivos > 0
+    return _buildActionButton(
+      icon: _chipsVisibles ? Icons.visibility_off : Icons.visibility,
+      tooltip: _chipsVisibles ? 'Ocultar filtros' : 'Mostrar filtros',
+      selected: _numFiltrosActivos > 0,
+      onPressed: () {
+        setState(() => _chipsVisibles = !_chipsVisibles);
+      },
+      iconChild: _numFiltrosActivos > 0
           ? Badge(
               label: Text('$_numFiltrosActivos'),
               child: icono,
             )
           : icono,
-      tooltip: _chipsVisibles ? 'Ocultar filtros' : 'Mostrar filtros',
-      onPressed: () {
-        setState(() => _chipsVisibles = !_chipsVisibles);
-      },
     );
   }
 
@@ -1035,7 +1120,7 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 // =====================================================================
-// Título CUBANUM con fondo azul turquí, gradiente y estrella
+// Título CUBANUM en un tono sólido y legible según el tema.
 // =====================================================================
 
 class _TituloCubanum extends StatelessWidget {
@@ -1043,53 +1128,17 @@ class _TituloCubanum extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const baseStyle = TextStyle(
-      fontWeight: FontWeight.w900,
-      letterSpacing: 1.2,
-      fontSize: 20,
-    );
+    final esTemaOscuro = Theme.of(context).brightness == Brightness.dark;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: BoxDecoration(
-        color: const Color(0xFF002A8F),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: SizedBox(
-        height: 32,
-        child: Stack(
-          alignment: Alignment.centerLeft,
-          children: [
-            Text(
-              'CUBANUM',
-              style: baseStyle.copyWith(
-                color: Colors.black,
-                shadows: const [
-                  Shadow(color: Colors.black, blurRadius: 2, offset: Offset(1, 1)),
-                  Shadow(color: Colors.black, blurRadius: 2, offset: Offset(-1, 1)),
-                  Shadow(color: Colors.black, blurRadius: 2, offset: Offset(1, -1)),
-                  Shadow(color: Colors.black, blurRadius: 2, offset: Offset(-1, -1)),
-                ],
-              ),
-            ),
-            ShaderMask(
-              shaderCallback: (bounds) => const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFFCF142B), // rojo bandera cubana
-                  Color(0xFFFFFFFF), // blanco centro
-                  Color(0xFFCF142B), // rojo bandera cubana
-                ],
-                stops: [0.0, 0.5, 1.0],
-              ).createShader(bounds),
-              child: Text(
-                'CUBANUM',
-                style: baseStyle.copyWith(color: Colors.white),
-              ),
-            ),
-          ],
-        ),
+    return Text(
+      'CUBANUM',
+      style: TextStyle(
+        color: esTemaOscuro
+            ? const Color(0xFFF4EEE4)
+            : const Color(0xFF5B4636),
+        fontWeight: FontWeight.w900,
+        letterSpacing: 1.2,
+        fontSize: 20,
       ),
     );
   }
