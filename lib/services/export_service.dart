@@ -279,6 +279,9 @@ class ExportService {
     }
 
     add('País', m.pais);
+    if (m.perteneceOnu) add('Pertenece a la ONU', 'Sí');
+    if (m.conmemorativa) add('Conmemorativa', 'Sí');
+    if (m.fao) add('FAO', 'Sí');
     add('Período', m.periodoAcunacion);
     add('Año', m.anio.isEmpty ? '' : (m.esHejira ? '${m.anio} AH' : m.anio));
     add('Ceca', m.ceca);
@@ -290,14 +293,14 @@ class ExportService {
     if (m.grosorMm != null) add('Grosor', '${_numATexto(m.grosorMm!)} mm');
     add('Forma', m.forma);
     add('Canto', m.canto);
-add('Acabado', m.acabado);
-add('Alineación', m.alineacion);
-add('Resello', m.resellada ? 'Sí' : 'No');
-add('Contramarcada', m.contramarcada ? 'Sí' : 'No');
-add('Notas resello/contramarca', m.notasReselloContramarca);
-add('Variante', m.variante ? 'Sí' : 'No');
-add('Notas variante', m.notasVariante);
-add('Grado', m.gradoSheldon);
+   add('Acabado', m.acabado);
+   add('Alineación', m.alineacion);
+   if (m.resellada) add('Resello', 'Sí');
+   if (m.contramarcada) add('Contramarcada', 'Sí');
+   add('Notas resello/contramarca', m.notasReselloContramarca);
+   if (m.variante) add('Variante', 'Sí');
+   add('Notas variante', m.notasVariante);
+   add('Grado', m.gradoSheldon);
     add('Autenticidad', m.autenticidad);
     if (m.precioCompra != null) {
       add('Precio compra', '${_numATexto(m.precioCompra!)} ${m.monedaPrecio}');
@@ -535,6 +538,16 @@ add('Grado', m.gradoSheldon);
       ..sort((a, b) => b.value.compareTo(a.value));
     final paisesOrdenados = porPais.entries.toList()
       ..sort((a, b) => a.key.toLowerCase().compareTo(b.key.toLowerCase()));
+    final caracteristicasEspeciales = <(String, String)>[
+      if (reselladas > 0) ('Reselladas', '$reselladas'),
+      if (contramarcadas > 0) ('Contramarcadas', '$contramarcadas'),
+      if (variantes > 0) ('Variantes', '$variantes'),
+      if (conmemorativas > 0) ('Conmemorativas', '$conmemorativas'),
+      if (fao > 0) ('FAO', '$fao'),
+      if (ah > 0) ('Hégira (AH)', '$ah'),
+      if (replicas > 0) ('Réplicas modernas', '$replicas'),
+      if (falsificaciones > 0) ('Falsificaciones de época', '$falsificaciones'),
+    ];
 
     pw.Widget seccion(String titulo, List<(String, String)> items) {
       return pw.Column(
@@ -627,16 +640,8 @@ add('Grado', m.gradoSheldon);
             'Por país',
             paisesOrdenados.map((e) => (e.key, '${e.value}')).toList(),
           ),
-        seccion('Características especiales', [
-          ('Reselladas', '$reselladas'),
-          ('Contramarcadas', '$contramarcadas'),
-          ('Variantes', '$variantes'),
-          ('Conmemorativas', '$conmemorativas'),
-          ('FAO', '$fao'),
-          ('Hégira (AH)', '$ah'),
-          ('Réplicas modernas', '$replicas'),
-          ('Falsificaciones de época', '$falsificaciones'),
-        ]),
+        if (caracteristicasEspeciales.isNotEmpty)
+          seccion('Características especiales', caracteristicasEspeciales),
         seccion('Dinero invertido (compras)', [
           ('CUP', fmt(invertido['CUP'] ?? 0)),
           ('USD', fmt(invertido['USD'] ?? 0)),
