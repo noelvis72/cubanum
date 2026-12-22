@@ -72,7 +72,7 @@ class BackupService {
       }
 
       // Abrir el diálogo nativo "Guardar como"
-      final uri = await FilePicker.platform.saveFile(
+      final uri = await FilePicker.saveFile(
         dialogTitle: 'Guardar copia de seguridad de CUBANUM',
         fileName: nombre,
         bytes: Uint8List.fromList(zipData),
@@ -100,14 +100,18 @@ class BackupService {
 
     try {
       // 1. Elegir el archivo
-      final resultado = await FilePicker.platform.pickFiles(
+      final resultado = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['zip'],
+        allowMultiple: false,
       );
 
-      if (resultado == null || resultado.files.isEmpty) return false;
+      if (resultado.isEmpty) return false;
 
-      final archivoSeleccionado = File(resultado.files.first.path!);
+      final rutaArchivo = resultado.first.path;
+      if (rutaArchivo == null) return false;
+
+      final archivoSeleccionado = File(rutaArchivo);
       if (!await archivoSeleccionado.exists()) return false;
 
       // 2. Leer el ZIP y verificar que contiene cubanum.db
